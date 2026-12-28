@@ -4,6 +4,7 @@ import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.TimeoutException;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 
@@ -24,8 +25,17 @@ public class BaseTest {
         WebDriverManager.chromedriver().setup();
         driver = new ChromeDriver(options);
         driver.manage().timeouts().implicitlyWait(TIMEOUT, TimeUnit.SECONDS);
-        driver.get("https://mts.by/");
-        LOGGER.info("Navigated to: " + "baseUrl");
+        driver.manage().timeouts().pageLoadTimeout(10, TimeUnit.SECONDS);
+
+        try {
+            driver.get("https://a1.by/");
+            LOGGER.info("Navigated to: https://a1.by/");
+        } catch (TimeoutException e) {
+            LOGGER.error("A1 website did not load within 10 seconds", e);
+            driver.quit();
+            driver = null;
+            throw e;
+        }
     }
 
 
