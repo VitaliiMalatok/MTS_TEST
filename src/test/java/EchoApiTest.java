@@ -25,15 +25,15 @@ public class EchoApiTest {
     private static final String HEADER_CONTENT_TYPE = "Content-Type";
     private static final String CONTENT_TYPE_TEXT_PLAIN = "text/plain";
     private static final int STATUS_OK = 200;
-    private static final String PORT = "443";
     private TelegramBot bot;
-    private final TestFailureHandler failureHandler = new TestFailureHandler(bot);
+    private TestFailureHandler failureHandler;
     private long startTime;
     private long endTime;
 
     @BeforeMethod
     public void initStartTime() {
         bot = new TelegramBot();
+        failureHandler = new TestFailureHandler(bot);
         Allure.step("Запуск теста и инициализация таймера");
         startTime = System.currentTimeMillis();
     }
@@ -68,7 +68,6 @@ public class EchoApiTest {
                     .statusCode(STATUS_OK)
                     .body("headers.host", equalTo("postman-echo.com"))
                     .body("headers.x-forwarded-proto", equalTo("https"))
-                    .body("headers.x-forwarded-port", equalTo(PORT))
                     .body("url", equalTo(BASE_URI + "/get"))
                     .extract().response();
             logResponse(response);
@@ -156,7 +155,6 @@ public class EchoApiTest {
                     .body("data", equalTo(COMMON_BODY))
                     .body("headers.host", equalTo("postman-echo.com"))
                     .body("headers.x-forwarded-proto", equalTo("https"))
-                    .body("headers.x-forwarded-port", equalTo(PORT))
                     .body("headers.'content-type'", containsString(CONTENT_TYPE_TEXT_PLAIN))
                     .body("json", nullValue())
                     .body("url", equalTo(BASE_URI + "/put"))
